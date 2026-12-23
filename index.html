@@ -188,7 +188,15 @@
     font-size: 100px;
     font-kerning: normal;
   }
-  #woord.nadruk { color: var(--nadruk); font-weight: 700; }
+  #woord.nadruk {
+    color: var(--nadruk);
+    font-weight: 700;
+    -webkit-text-stroke: .07em #000;
+    paint-order: stroke fill;   /* omlijning achter de letter, zodat die niet dunner wordt */
+    padding: 0 .035em;          /* de omlijning telt mee in de gemeten breedte */
+  }
+  #woord.nadruk.smal { font-weight: 500; }   /* lange woorden: smaller, dus groter in beeld */
+  #woord.leeg { visibility: hidden; }
   #woord.smal { font-family: var(--letter-smal); }
   #woord.intro { animation: naar-voren .7s cubic-bezier(.2, .7, .2, 1) both; }
   @keyframes naar-voren {
@@ -305,6 +313,21 @@
   };
 
   /* ---------- Tekst naar woorden ---------- */
+  const ZIN = 1, ALINEA = 2;
+  // Na deze afkortingen begint geen nieuwe zin, ook niet als er een hoofdletter volgt.
+  const AFKORTING = new Set(('dhr mevr mw hr dr drs ir ing mr prof ds st bijv bv nr nrs blz pag art fig hfst afb tab ' +
+    'ca max min tel resp incl excl vgl zgn evt vs jan feb mrt apr jun jul aug sep sept okt nov dec').split(' '));
+
+  function eindigtZin(woord) {
+    const kern = woord.replace(/["'”’»)\]]+$/u, '');
+    if (/[!?…]$/.test(kern) || /\.{2,}$/.test(kern)) return true;
+    if (!kern.endsWith('.')) return false;
+    const stam = kern.slice(0, -1).replace(/^[^\p{L}\p{N}]+/u, '');
+    return !/^\p{L}$/u.test(stam) && !/^\p{L}+(\.\p{L}+)+$/u.test(stam) && !AFKORTING.has(stam.toLowerCase());
+  }
+  // Hoofdletter of cijfer, eventueel na een aanhalingsteken of haakje; ook 's, 't en dergelijke.
+  const beginZin = woord => /^[^\p{L}\p{N}]*[\p{Lu}\p{N}]/u.test(woord) || /^['’‘][a-z]$/.test(woord);
+
   function knip(woord) {
     const tekens = Array.from(woord);
     if (tekens.length <= MAX_TEKENS) return [woord];
@@ -332,17 +355,26 @@
   function naarWoorden(tekst) {
     const uit = [];
     nadruk = new Set();
+    pauzes = new Map();
     // Onzichtbare tekens weg (zacht koppelteken, zero-width space, BOM), dan splitsen op alle witruimte.
     const ruw = tekst.replace(/[\u00AD\u200B\u2060\uFEFF\uE000\u0000-\u0008\u000E-\u001F]/g, '').replace(/\r\n?/g, '\n');
-    for (const stuk of merkNadruk(ruw).split(/\s+/)) {
+    let wit = '';               // witruimte sinds het vorige getoonde woord
+    for (const [, ervoor, stuk] of merkNadruk(ruw).matchAll(/(\s*)(\S+)/g)) {
+      wit += ervoor;
       const rood = stuk.includes(MERK);
       const r = rood ? stuk.replaceAll(MERK, '') : stuk;
-      if (!r) continue;
       if (/^\p{P}+$/u.test(r)) {
         // Los leesteken (streepje, puntjes): bij het vorige woord. Scheidingslijnen vervallen.
-        if (r.length <= 3 && uit.length && uit[uit.length - 1].length < 30) uit[uit.length - 1] += '\u00A0' + r;
+        // Aan het begin van een regel is het een opsommingsteken en vervalt het ook.
+        if (r.length <= 3 && uit.length && !wit.includes('\n') && uit[uit.length - 1].length < 30) uit[uit.length - 1] += '\u00A0' + r;
         continue;
       }
+      if (uit.length) {
+        const zinKlaar = eindigtZin(uit[uit.length - 1]);
+        if (/\n\s*\n/.test(wit) || (wit.includes('\n') && zinKlaar)) pauzes.set(uit.length, ALINEA);
+        else if (zinKlaar && beginZin(r)) pauzes.set(uit.length, ZIN);
+      }
+      wit = '';
       for (const deel of knip(r)) {
         if (rood) nadruk.add(uit.length);
         uit.push(deel);
@@ -354,6 +386,8 @@
   /* ---------- Toestand ---------- */
   let woorden = [];
   let nadruk = new Set();       // posities van woorden die rood worden
+  let pauzes = new Map();       // positie van het eerste woord van een zin of alinea -> soort pauze
+  let leeg = false;             // het beeld is even leeg tussen twee zinnen
   let positie = 0;              // index van het woord dat in beeld is of als eerste komt
   let snelheid = 4;             // woorden per seconde
   let stand = 'uit';            // uit | intro | leest | pauze | einde
@@ -365,6 +399,15 @@
 
   const getal = (n, d) => n.toLocaleString('nl-NL', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
   const perSeconde = n => n.toLocaleString('nl-NL', { maximumFractionDigits: 2 });
+
+  // Zin: één woordduur, maar altijd tussen 0,2 en 0,4 s. Alinea: twee keer zo lang.
+  const pauzeMs = soort => soort * Math.min(400, Math.max(200, 1000 / snelheid));
+
+  function leestijd() {
+    let ms = woorden.length * 1000 / snelheid;
+    for (const soort of pauzes.values()) ms += pauzeMs(soort);
+    return ms / 1000;
+  }
 
   function duurTekst(sec) {
     sec = Math.ceil(sec);
@@ -380,7 +423,7 @@
     // Een veld waarin je aan het typen bent, wordt niet onder je vingers aangepast.
     if (document.activeElement !== perSecVeld) perSecVeld.value = perSeconde(snelheid);
     if (document.activeElement !== perMinVeld) perMinVeld.value = String(Math.round(snelheid * 60));
-    $('duur').textContent = n ? 'Leestijd ' + duurTekst(n / snelheid) : 'Nog geen tekst';
+    $('duur').textContent = n ? 'Leestijd ' + duurTekst(leestijd()) : 'Nog geen tekst';
     schuif.value = snelheid;
     schuif.setAttribute('aria-valuetext', perSeconde(snelheid) + ' woorden per seconde');
     $('verder').hidden = !(positie > 0);
@@ -494,9 +537,10 @@
     const b = podium.clientWidth, h = podium.clientHeight;
     if (!b || !h || stand === 'uit') return;
     const breedte = b - 4;      // kleine reserve voor letters die net buiten hun vak steken
+    const groter = nadruk.has(positie) ? 1.15 : 1;
     const maxLetter = stand === 'intro'
       ? h * 0.7                               // eerste woord: beeldvullend
-      : Math.min(h * 0.45, b * 0.28);         // daarna een rustig maximum voor korte woorden
+      : Math.min(h * 0.42, b * 0.28) * groter;  // daarna een rustig maximum voor korte woorden
     woordEl.classList.remove('smal');
     const gewoon = pas(maxLetter, breedte);
     if (gewoon < SMAL_ONDER && gewoon < maxLetter) {
@@ -509,6 +553,8 @@
   }
 
   function toonWoord() {
+    leeg = false;
+    woordEl.classList.remove('leeg');
     woordEl.textContent = woorden[positie];
     woordEl.classList.toggle('nadruk', nadruk.has(positie));
     maakPassend();              // zelfde beeldje, dus geen leeg of verspringend beeld
@@ -555,9 +601,15 @@
   // niet oplopen. Na een echte hapering start de planning opnieuw: geen inhaalslag, geen overgeslagen woord.
   function stapVooruit(nu) {
     if (positie >= woorden.length - 1) { einde(); return; }
-    positie++;
-    toonWoord();
-    const tussen = 1000 / snelheid;
+    const pauze = leeg ? 0 : pauzes.get(positie + 1);
+    if (pauze) {                // eerst even leeg; het volgende woord komt bij de volgende stap
+      leeg = true;
+      woordEl.classList.add('leeg');
+    } else {
+      positie++;
+      toonWoord();
+    }
+    const tussen = pauze ? pauzeMs(pauze) : 1000 / snelheid;
     volgende += tussen;
     if (volgende < nu + tussen / 2) volgende = nu + tussen;
     if (nu - laatstBewaard > 2000) bewaarPositie();
@@ -575,7 +627,7 @@
     cancelAnimationFrame(raf);
     stand = 'pauze';
     woordEl.classList.remove('intro');
-    maakPassend();
+    toonWoord();                // ook als er net een lege pauze was: het laatst gelezen woord
     bewaarPositie();
     toonPauze();
     schermUit();

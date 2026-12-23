@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Snellezen</title>
+<!-- viewport-fit=cover: het scherm loopt door tot in de hoeken; de marges volgen uit env(safe-area-inset-*) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Alle netwerkverbindingen vanuit de pagina zijn geblokkeerd: de tekst kan het toestel niet verlaten -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Snellezen">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#26302d">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAAYFBMVEXlunLftXDcs2/bs2/bsm/asm7SrWyDiXdxgntvgXlvgHluf3hrfHVZZFxLTT8zOTMrNTEoMi4oMS4nMS4nMS0mMS4nMC0mMC0lMC0lLywjLiwjLCoiLCkgKigcKSkZJyips/t7AAADTUlEQVR42u3c63KkIBAFYJzxNhMBEROXm77/Wy5m9/eqMNqZ2nNeIF9RLUJPWja9YRjQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAP9o9E6IcRo/enC4fhJU6K1c1LwgxFCe02H1l7yNiGdCJoKrZ3s2o+EtK3IWusctOmj+ZmQj2crc9QZaB14mjmqW+400Up3qejIlpYEHavjkWzOqmoytKRBa5dc089H1xuaB9GLjAeRaPeIBZK41B9tJy0ZWnVt+zz8bnlEs9Nkr3GreJfwFufSa8IDkwlKHk7vnSY9T2vj/NEYralvLtffAXBHBBpooIEGGmiggf7v0V/jmTkDrdRg7JkZlRpfih6VmZe5l2fGz4vdyd6FVmZRoqlPTsPl4tWr0Gruec0YK05N/AN1I5dhfAV6HBdRs6KqqvLUxD9QsIrPVuWjx1+BR3J5uyBlZDf9dolso0PDqup2UcqK1b0dM9Fq4ewy8pqo3vwViW09g+Ja86rmi8pBj6avr0aXt0IElYG+vDj+Fsg8pKM/zVAX5dXo2/22sdTsh1X0n6Vulgz00tCga/uVjB7mmgJdFrX8517NNvYOgpKORV2IWaWiraRBVwzon4+eBv9+DyLVlhfRGW9Ekrd47suFqKi3SnrzwNSQHJhs1tHUy+pWXo7ms8q6BFxf1bGiN06mm9etYW4uv25tXhK30KNd7y73K80bT+Ge27jyUX27aLGrXeYdzRplAy/YvTq79XGP7RoW2x6zekVb7LvFFLtWRVyI81KujbF6V4NpZwMyzGv/cW23nZfYgRR23tPK29nqHYawWClOjRyWeVIvbaoParLzqbFGqenlP1+Mgzoxw4gfioAGGmiggQYaaKCB/u/QWpvDyf5f9dxxVe9VfzQuTKSDDE7w7nC4MJZwZMSt06qPo2lbrqwmG1eNY1AJc1BxXrVTZnrDgbNANK7qc0b7FFF5xHGzjCFKpzGuurs+0lf6+ZDu/UawO6p92so4QZlaHUS7x/eel/RZgWfLLd0HHILoUj7g8OBuIpz89P3hL2XEyEB7yjPBu6MJTr/h5180bi5AAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw30i/MbaV31UGvXVDMAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAAYFBMVEXlunLftXDcs2/bs2/bsm/asm7SrWyDiXdxgntvgXlvgHluf3hrfHVZZFxLTT8zOTMrNTEoMi4oMS4nMS4nMS0mMS4nMC0mMC0lMC0lLywjLiwjLCoiLCkgKigcKSkZJyips/t7AAADTUlEQVR42u3c63KkIBAFYJzxNhMBEROXm77/Wy5m9/eqMNqZ2nNeIF9RLUJPWja9YRjQQAMNNNBAAw000EADDTTQQAMNNNBAAw000EADDTTQQAP9o9E6IcRo/enC4fhJU6K1c1LwgxFCe02H1l7yNiGdCJoKrZ3s2o+EtK3IWusctOmj+ZmQj2crc9QZaB14mjmqW+400Up3qejIlpYEHavjkWzOqmoytKRBa5dc089H1xuaB9GLjAeRaPeIBZK41B9tJy0ZWnVt+zz8bnlEs9Nkr3GreJfwFufSa8IDkwlKHk7vnSY9T2vj/NEYralvLtffAXBHBBpooIEGGmiggf7v0V/jmTkDrdRg7JkZlRpfih6VmZe5l2fGz4vdyd6FVmZRoqlPTsPl4tWr0Gruec0YK05N/AN1I5dhfAV6HBdRs6KqqvLUxD9QsIrPVuWjx1+BR3J5uyBlZDf9dolso0PDqup2UcqK1b0dM9Fq4ewy8pqo3vwViW09g+Ja86rmi8pBj6avr0aXt0IElYG+vDj+Fsg8pKM/zVAX5dXo2/22sdTsh1X0n6Vulgz00tCga/uVjB7mmgJdFrX8517NNvYOgpKORV2IWaWiraRBVwzon4+eBv9+DyLVlhfRGW9Ekrd47suFqKi3SnrzwNSQHJhs1tHUy+pWXo7ms8q6BFxf1bGiN06mm9etYW4uv25tXhK30KNd7y73K80bT+Ge27jyUX27aLGrXeYdzRplAy/YvTq79XGP7RoW2x6zekVb7LvFFLtWRVyI81KujbF6V4NpZwMyzGv/cW23nZfYgRR23tPK29nqHYawWClOjRyWeVIvbaoParLzqbFGqenlP1+Mgzoxw4gfioAGGmiggQYaaKCB/u/QWpvDyf5f9dxxVe9VfzQuTKSDDE7w7nC4MJZwZMSt06qPo2lbrqwmG1eNY1AJc1BxXrVTZnrDgbNANK7qc0b7FFF5xHGzjCFKpzGuurs+0lf6+ZDu/UawO6p92so4QZlaHUS7x/eel/RZgWfLLd0HHILoUj7g8OBuIpz89P3hL2XEyEB7yjPBu6MJTr/h5180bi5AAw000EADDTTQQAMNNNBAAw000EADDTTQQAMNNNBAAw30i/MbaV31UGvXVDMAAAAASUVORK5CYII=">
+<style>
+  :root {
+    color-scheme: dark;
+    --grond: #26302d;
+    --vlak: #303c38;
+    --lijn: #6f8079;
+    --tekst: #d8d5c6;
+    --zacht: #a9b3a9;
+    --accent: #dcb36f;
+    --nadruk: #ee7468;          /* zacht rood: fel, verzadigd rood is riskanter bij snel wisselen */
+    --letter: "Avenir Next", -apple-system, system-ui, "Segoe UI", sans-serif;
+    --letter-smal: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", "Avenir Next", -apple-system, system-ui, sans-serif;
+    --boven: env(safe-area-inset-top, 0px);
+    --rechts: env(safe-area-inset-right, 0px);
+    --onder: env(safe-area-inset-bottom, 0px);
+    --links: env(safe-area-inset-left, 0px);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html {
+    background: var(--grond);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--grond);
+    color: var(--tekst);
+    font: 500 17px/1.4 var(--letter);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    margin: 0;
+    padding: 0 16px;
+    min-height: 48px;
+    border-radius: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  button:active { opacity: .7; }
+  button:disabled { opacity: .4; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Startscherm ---------- */
+  #start {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 720px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: calc(var(--boven) + 14px) calc(var(--rechts) + 18px)
+             calc(var(--onder) + 16px) calc(var(--links) + 18px);
+  }
+  .kop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; }
+  #plak { border: 1.5px solid var(--lijn); min-width: 92px; font-weight: 600; }
+  #tekst {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 200px;
+    padding: 14px;
+    border: 1.5px solid var(--lijn);
+    border-radius: 12px;
+    background: var(--vlak);
+    color: var(--tekst);
+    font: 400 18px/1.5 var(--letter);   /* 16px of meer: anders zoomt iOS in */
+    resize: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  #tekst::placeholder { color: var(--zacht); opacity: 1; }
+  #melding { margin: 0; color: var(--accent); }
+  .rij { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .zacht { color: var(--zacht); }
+  .cijfers { font-variant-numeric: tabular-nums; }
+  #verder button { color: var(--accent); padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
+  .tempo label { font-weight: 600; }
+  .getal {
+    width: 68px;
+    height: 44px;
+    margin-right: 4px;
+    padding: 0 6px;
+    border: 1.5px solid var(--lijn);
+    border-radius: 10px;
+    background: var(--vlak);
+    color: var(--tekst);
+    font: 600 18px/1 var(--letter);
+    text-align: center;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    touch-action: pan-y;
+  }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--lijn); }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 30px; height: 30px; margin-top: -12px;
+    border: 0; border-radius: 50%; background: var(--accent);
+  }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--lijn); }
+  input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--accent); }
+  #startknop {
+    width: 100%;
+    min-height: 60px;
+    background: var(--accent);
+    color: #22241c;
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .klein { margin: 0; font-size: 14px; color: var(--zacht); }
+
+  /* Liggende telefoon: tekst links, bediening rechts, zodat Start in beeld blijft */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #start {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      grid-template-rows: auto auto auto 1fr auto auto;
+      gap: 6px 20px;
+      max-width: none;
+    }
+    #start > * { grid-column: 2; }
+    #start > #tekst { grid-column: 1; grid-row: 1 / span 6; min-height: 0; }
+    #start > .tempo { align-self: end; }
+  }
+
+  /* ---------- Leesscherm ---------- */
+  #lezer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--grond);
+    touch-action: manipulation;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  #podium {                     /* precies de ruimte binnen notch en afgeronde hoeken */
+    position: absolute;
+    top: var(--boven);
+    bottom: var(--onder);
+    left: max(12px, var(--links));
+    right: max(12px, var(--rechts));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #woord {
+    flex: none;
+    display: block;
+    white-space: pre;
+    line-height: 1.2;
+    font-family: var(--letter);
+    font-weight: 500;
+    font-size: 100px;
+    font-kerning: normal;
+  }
+  #woord.nadruk { color: var(--nadruk); font-weight: 700; }
+  #woord.smal { font-family: var(--letter-smal); }
+  #woord.intro { animation: naar-voren .7s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes naar-voren {
+    from { transform: scale(.25); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #woord.intro { animation: none; }
+  }
+  #pauze { cursor: default; }
+  #stand {
+    position: absolute;
+    top: calc(var(--boven) + 10px);
+    left: calc(var(--links) + 18px);
+    right: calc(var(--rechts) + 18px);
+    margin: 0;
+    text-align: center;
+    color: var(--zacht);
+    font-size: 16px;
+    pointer-events: none;
+  }
+  #knoppen {
+    position: absolute;
+    bottom: calc(var(--onder) + 10px);
+    left: calc(var(--links) + 14px);
+    right: calc(var(--rechts) + 14px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  #knoppen button, .stapper { background: var(--vlak); border-radius: 12px; }
+  #knoppen > button { flex: 1 1 130px; max-width: 240px; font-weight: 600; }
+  .stapper { display: flex; align-items: center; flex: 0 0 auto; }
+  .stapper button { width: 56px; padding: 0; font-size: 26px; line-height: 1; }
+  .stapper output { min-width: 104px; text-align: center; }
+  @media (orientation: portrait) {
+    .stapper { flex: 1 0 100%; order: -1; justify-content: space-between; }
+    #knoppen > button { max-width: none; min-height: 56px; }
+    .stapper button { min-height: 56px; width: 76px; }
+  }
+</style>
+</head>
+<body>
+
+<main id="start">
+  <div class="kop">
+    <h1>Snellezen</h1>
+    <button id="plak" type="button">Plak</button>
+  </div>
+  <textarea id="tekst" aria-label="Tekst om te lezen" placeholder="Typ of plak hier je tekst. Een ^woord^ tussen dakjes wordt rood."
+            spellcheck="false" autocomplete="off"></textarea>
+  <p id="melding" role="status" hidden></p>
+  <div id="verder" class="rij" hidden>
+    <span id="verder-tekst" class="cijfers"></span>
+    <button id="opnieuw" type="button">Vanaf het begin</button>
+  </div>
+  <div class="tempo">
+    <div class="rij">
+      <label for="snelheid">Tempo</label>
+      <span><input id="per-seconde" class="getal cijfers" type="text" inputmode="decimal" enterkeyhint="done"
+        autocomplete="off" maxlength="5" aria-label="Woorden per seconde"> woorden per seconde</span>
+    </div>
+    <input id="snelheid" type="range" min="1" max="15" step="0.5" value="4">
+    <div class="rij zacht cijfers">
+      <span><input id="per-minuut" class="getal cijfers" type="text" inputmode="numeric" enterkeyhint="done"
+        autocomplete="off" maxlength="5" aria-label="Woorden per minuut"> per minuut</span>
+      <span id="duur"></span>
+    </div>
+  </div>
+  <button id="startknop" type="button">Start</button>
+  <p class="klein">Gevoelig voor lichtflitsen? Kies een laag tempo en stop als het onprettig voelt.</p>
+</main>
+
+<div id="lezer" hidden>
+  <div id="podium"><span id="woord"></span></div>
+  <div id="pauze" hidden>
+    <p id="stand" role="status" class="cijfers"></p>
+    <div id="knoppen">
+      <button id="terug" type="button">10 terug</button>
+      <div class="stapper" role="group" aria-label="Tempo">
+        <button id="langzamer" type="button" aria-label="Langzamer">−</button>
+        <output id="tempo-pauze" class="cijfers"></output>
+        <button id="sneller" type="button" aria-label="Sneller">+</button>
+      </div>
+      <button id="stop" type="button">Stoppen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const startscherm = $('start'), veld = $('tekst'), schuif = $('snelheid');
+  const perSecVeld = $('per-seconde'), perMinVeld = $('per-minuut');
+  const lezer = $('lezer'), podium = $('podium'), woordEl = $('woord'), pauzeEl = $('pauze');
+
+  const MIN = 1, MAX = 15, STAP = 0.5;
+  const MAX_TEKENS = 45;        // langere reeksen (vooral webadressen) worden in stukken getoond
+  const INTRO_MS = 1200;        // eerste woord: 0,7 s naar voren komen, daarna even blijven staan
+  const SMAL_ONDER = 32;        // wordt een woord kleiner dan dit, probeer dan de smalle letter
+
+  /* ---------- Opslag op het toestel ---------- */
+  const opslag = {
+    lees(sleutel) {
+      try { return localStorage.getItem('snellezen.' + sleutel); } catch (e) { return null; }
+    },
+    schrijf(sleutel, waarde) {
+      try { localStorage.setItem('snellezen.' + sleutel, String(waarde)); return true; }
+      catch (e) { return false; }
+    }
+  };
+
+  /* ---------- Tekst naar woorden ---------- */
+  function knip(woord) {
+    const tekens = Array.from(woord);
+    if (tekens.length <= MAX_TEKENS) return [woord];
+    const delen = [];
+    let rest = tekens;
+    while (rest.length > MAX_TEKENS) {
+      let grens = 24;
+      for (let i = 24; i > 8; i--) {
+        if ('/-_.?&=,;:'.includes(rest[i - 1])) { grens = i; break; }
+      }
+      delen.push(rest.slice(0, grens).join(''));
+      rest = rest.slice(grens);
+    }
+    if (rest.length) delen.push(rest.join(''));
+    return delen;
+  }
+
+  // ^woord^ of ^meerdere woorden^ krijgt nadruk. Een los dakje, zoals in 10^2, blijft gewoon staan.
+  const MERK = '\uE000';       // intern merkteken voor elk woord met nadruk
+  function merkNadruk(tekst) {
+    return tekst.replace(/(^|[^\p{L}\p{N}^])\^{1,2}(?=[^\s^])((?:(?!\n\s*\n)[^^])*?[^\s^])\^{1,2}(?![\p{L}\p{N}^])/gu,
+      (_, voor, binnen) => voor + binnen.replace(/\S+/g, w => MERK + w));
+  }
+
+  function naarWoorden(tekst) {
+    const uit = [];
+    nadruk = new Set();
+    // Onzichtbare tekens weg (zacht koppelteken, zero-width space, BOM), dan splitsen op alle witruimte.
+    const ruw = tekst.replace(/[\u00AD\u200B\u2060\uFEFF\uE000\u0000-\u0008\u000E-\u001F]/g, '').replace(/\r\n?/g, '\n');
+    for (const stuk of merkNadruk(ruw).split(/\s+/)) {
+      const rood = stuk.includes(MERK);
+      const r = rood ? stuk.replaceAll(MERK, '') : stuk;
+      if (!r) continue;
+      if (/^\p{P}+$/u.test(r)) {
+        // Los leesteken (streepje, puntjes): bij het vorige woord. Scheidingslijnen vervallen.
+        if (r.length <= 3 && uit.length && uit[uit.length - 1].length < 30) uit[uit.length - 1] += '\u00A0' + r;
+        continue;
+      }
+      for (const deel of knip(r)) {
+        if (rood) nadruk.add(uit.length);
+        uit.push(deel);
+      }
+    }
+    return uit;
+  }
+
+  /* ---------- Toestand ---------- */
+  let woorden = [];
+  let nadruk = new Set();       // posities van woorden die rood worden
+  let positie = 0;              // index van het woord dat in beeld is of als eerste komt
+  let snelheid = 4;             // woorden per seconde
+  let stand = 'uit';            // uit | intro | leest | pauze | einde
+  let raf = 0;
+  let volgende = 0;             // tijdstip waarop het volgende woord hoort te komen
+  let introTot = 0;
+  let gestartOp = 0;
+  let laatstBewaard = 0;
+
+  const getal = (n, d) => n.toLocaleString('nl-NL', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  const perSeconde = n => n.toLocaleString('nl-NL', { maximumFractionDigits: 2 });
+
+  function duurTekst(sec) {
+    sec = Math.ceil(sec);
+    if (sec < 60) return sec + ' s';
+    if (sec < 3600) { const s = sec % 60; return Math.floor(sec / 60) + ' min' + (s ? ' ' + s + ' s' : ''); }
+    const min = Math.round(sec / 60);
+    return Math.floor(min / 60) + ' u' + (min % 60 ? ' ' + (min % 60) + ' min' : '');
+  }
+
+  /* ---------- Startscherm ---------- */
+  function toonStart() {
+    const n = woorden.length;
+    // Een veld waarin je aan het typen bent, wordt niet onder je vingers aangepast.
+    if (document.activeElement !== perSecVeld) perSecVeld.value = perSeconde(snelheid);
+    if (document.activeElement !== perMinVeld) perMinVeld.value = String(Math.round(snelheid * 60));
+    $('duur').textContent = n ? 'Leestijd ' + duurTekst(n / snelheid) : 'Nog geen tekst';
+    schuif.value = snelheid;
+    schuif.setAttribute('aria-valuetext', perSeconde(snelheid) + ' woorden per seconde');
+    $('verder').hidden = !(positie > 0);
+    $('verder-tekst').textContent = 'Verder bij woord ' + getal(positie + 1) + ' van ' + getal(n);
+  }
+
+  function meld(tekst) {
+    $('melding').textContent = tekst || '';
+    $('melding').hidden = !tekst;
+  }
+
+  function zetSnelheid(n) {
+    if (!Number.isFinite(n)) return;
+    snelheid = Math.min(MAX, Math.max(MIN, n));
+    opslag.schrijf('snelheid', snelheid);
+    toonStart();
+    $('tempo-pauze').textContent = perSeconde(snelheid) + ' per s';
+    $('langzamer').disabled = snelheid <= MIN;
+    $('sneller').disabled = snelheid >= MAX;
+  }
+
+  function bewaarPositie() {
+    opslag.schrijf('positie', positie);
+    laatstBewaard = performance.now();
+  }
+
+  let tekstTimer = 0;
+  let bewaardeTekst = '';
+  function bewaarTekst() {
+    clearTimeout(tekstTimer); tekstTimer = 0;
+    if (veld.value === bewaardeTekst) return;
+    if (opslag.schrijf('tekst', veld.value)) bewaardeTekst = veld.value;
+    else meld('Deze tekst kan niet op je toestel worden bewaard. Lezen werkt wel.');
+    bewaarPositie();
+  }
+
+  function tekstGewijzigd() {
+    woorden = naarWoorden(veld.value);
+    positie = 0;
+    meld('');
+    toonStart();
+    clearTimeout(tekstTimer);
+    tekstTimer = setTimeout(bewaarTekst, 400);
+  }
+
+  const PLAKHULP = 'Plakken lukte niet. Houd je vinger in het tekstveld en kies ‘Plak’.';
+
+  $('plak').addEventListener('click', async () => {
+    meld('');
+    let inhoud;
+    try {
+      inhoud = await navigator.clipboard.readText();
+    } catch (e) {               // ook als de Clipboard API helemaal ontbreekt
+      meld(PLAKHULP);
+      return;
+    }
+    if (stand !== 'uit') return;
+    if (!inhoud || !inhoud.trim()) { meld('Er staat geen tekst op het klembord.'); return; }
+    if (inhoud.replace(/\r\n?/g, '\n') === veld.value) return;   // zelfde tekst: leespositie houden
+    veld.value = inhoud;
+    veld.scrollTop = 0;
+    tekstGewijzigd();
+    bewaarTekst();
+  });
+
+  veld.addEventListener('input', tekstGewijzigd);
+  schuif.addEventListener('input', () => zetSnelheid(parseFloat(schuif.value)));
+
+  // Tempo intypen: per seconde (komma of punt) of per minuut. Tijdens het typen telt een geldige waarde
+  // direct mee; bij het verlaten van het veld wordt een te lage of te hoge waarde bijgesteld.
+  function koppelVeld(invoer, deler) {
+    const lees = () => {
+      const s = invoer.value.trim().replace(',', '.');
+      return /^(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) / deler : NaN;
+    };
+    invoer.addEventListener('focus', () => invoer.select());
+    invoer.addEventListener('input', () => {
+      const n = lees();
+      if (n >= MIN && n <= MAX) { meld(''); zetSnelheid(n); }
+    });
+    invoer.addEventListener('blur', () => {
+      const n = lees();
+      if (n < MIN || n > MAX) {
+        zetSnelheid(n);
+        meld('Kies een tempo van ' + MIN * deler + ' tot ' + MAX * deler + (deler === 1 ? ' woorden per seconde.' : ' woorden per minuut.'));
+      }
+      invoer.value = deler === 1 ? perSeconde(snelheid) : String(Math.round(snelheid * 60));
+    });
+    invoer.addEventListener('keydown', e => { if (e.key === 'Enter') invoer.blur(); });
+  }
+  koppelVeld(perSecVeld, 1);
+  koppelVeld(perMinVeld, 60);
+
+  $('opnieuw').addEventListener('click', () => { positie = 0; bewaarPositie(); toonStart(); });
+  $('startknop').addEventListener('click', begin);
+
+  /* ---------- Woord passend maken ---------- */
+  // Meet de echte breedte in de pagina zelf. offsetWidth telt de intro-animatie (transform) niet mee.
+  function pas(maxLetter, breedte) {
+    woordEl.style.fontSize = '100px';
+    let maat = Math.min(maxLetter, 100 * breedte / Math.max(1, woordEl.offsetWidth));
+    woordEl.style.fontSize = maat + 'px';
+    for (let i = 0; i < 4 && woordEl.offsetWidth > breedte; i++) {
+      maat *= breedte / woordEl.offsetWidth * 0.995;
+      woordEl.style.fontSize = maat + 'px';
+    }
+    return maat;
+  }
+
+  function maakPassend() {
+    const b = podium.clientWidth, h = podium.clientHeight;
+    if (!b || !h || stand === 'uit') return;
+    const breedte = b - 4;      // kleine reserve voor letters die net buiten hun vak steken
+    const maxLetter = stand === 'intro'
+      ? h * 0.7                               // eerste woord: beeldvullend
+      : Math.min(h * 0.45, b * 0.28);         // daarna een rustig maximum voor korte woorden
+    woordEl.classList.remove('smal');
+    const gewoon = pas(maxLetter, breedte);
+    if (gewoon < SMAL_ONDER && gewoon < maxLetter) {
+      woordEl.classList.add('smal');
+      if (pas(maxLetter, breedte) < gewoon) {
+        woordEl.classList.remove('smal');
+        pas(maxLetter, breedte);
+      }
+    }
+  }
+
+  function toonWoord() {
+    woordEl.textContent = woorden[positie];
+    woordEl.classList.toggle('nadruk', nadruk.has(positie));
+    maakPassend();              // zelfde beeldje, dus geen leeg of verspringend beeld
+  }
+
+  /* ---------- Leesscherm ---------- */
+  function begin() {
+    if (stand !== 'uit') return;
+    if (document.activeElement) document.activeElement.blur();   // ingetypt tempo verwerken, toetsenbord weg
+    bewaarTekst();
+    if (!woorden.length) {
+      meld('Vul eerst een tekst in.');
+      return;
+    }
+    positie = Math.min(Math.max(0, positie), woorden.length - 1);
+    meld('');
+    startscherm.hidden = true;
+    pauzeEl.hidden = true;
+    lezer.hidden = false;
+    stand = 'intro';
+    gestartOp = performance.now();
+    introTot = gestartOp + INTRO_MS;
+    woordEl.classList.add('intro');
+    toonWoord();
+    schermAan();
+    raf = requestAnimationFrame(tik);
+  }
+
+  function tik(nu) {
+    if (stand === 'intro') {
+      if (nu >= introTot) {
+        stand = 'leest';
+        woordEl.classList.remove('intro');
+        volgende = nu;
+        stapVooruit(nu);
+      }
+    } else if (stand === 'leest' && nu >= volgende - 4) {   // 4 ms speling voor afronding van beeldjes
+      stapVooruit(nu);
+    }
+    if (stand === 'intro' || stand === 'leest') raf = requestAnimationFrame(tik);
+  }
+
+  // Altijd precies één woord verder. De planning telt vanaf het geplande tijdstip, zodat afwijkingen
+  // niet oplopen. Na een echte hapering start de planning opnieuw: geen inhaalslag, geen overgeslagen woord.
+  function stapVooruit(nu) {
+    if (positie >= woorden.length - 1) { einde(); return; }
+    positie++;
+    toonWoord();
+    const tussen = 1000 / snelheid;
+    volgende += tussen;
+    if (volgende < nu + tussen / 2) volgende = nu + tussen;
+    if (nu - laatstBewaard > 2000) bewaarPositie();
+  }
+
+  function toonPauze() {
+    $('stand').textContent = stand === 'einde'
+      ? 'Klaar. Tik om opnieuw te beginnen'
+      : 'Woord ' + getal(positie + 1) + ' van ' + getal(woorden.length) + '. Tik om verder te lezen';
+    pauzeEl.hidden = false;
+  }
+
+  function pauzeer() {
+    if (stand !== 'intro' && stand !== 'leest') return;
+    cancelAnimationFrame(raf);
+    stand = 'pauze';
+    woordEl.classList.remove('intro');
+    maakPassend();
+    bewaarPositie();
+    toonPauze();
+    schermUit();
+  }
+
+  function einde() {
+    cancelAnimationFrame(raf);
+    stand = 'einde';
+    gestartOp = performance.now();
+    maakPassend();
+    opslag.schrijf('positie', 0);   // uitgelezen: de volgende keer vooraan beginnen
+    toonPauze();
+    schermUit();
+  }
+
+  function leesVerder() {
+    if (stand === 'einde') positie = 0;
+    stand = 'leest';
+    pauzeEl.hidden = true;
+    toonWoord();
+    // Het huidige woord blijft eerst even staan, zodat je ogen het terugvinden.
+    volgende = performance.now() + Math.max(400, 1000 / snelheid);
+    schermAan();
+    raf = requestAnimationFrame(tik);
+  }
+
+  function stoppen() {
+    cancelAnimationFrame(raf);
+    if (stand === 'einde') positie = 0;
+    stand = 'uit';
+    woordEl.classList.remove('intro');
+    bewaarPositie();
+    schermUit();
+    lezer.hidden = true;
+    startscherm.hidden = false;
+    toonStart();
+    window.scrollTo(0, 0);
+  }
+
+  function wissel() {
+    // Een dubbele tik op Start, of een tik precies bij het laatste woord, telt niet mee.
+    if ((stand === 'intro' || stand === 'einde') && performance.now() - gestartOp < 500) return;
+    if (stand === 'intro' || stand === 'leest') pauzeer();
+    else leesVerder();
+  }
+
+  function tienTerug() {
+    positie = Math.max(0, positie - 10);
+    stand = 'pauze';
+    toonWoord();
+    bewaarPositie();
+    toonPauze();
+  }
+
+  lezer.addEventListener('click', e => {
+    if (stand === 'uit') return;
+    if (e.target.closest('#knoppen')) return;   // ook net naast een knop tikken start niets
+    wissel();
+  });
+  $('terug').addEventListener('click', tienTerug);
+  $('langzamer').addEventListener('click', () => zetSnelheid((Math.ceil(snelheid / STAP - 1e-6) - 1) * STAP));
+  $('sneller').addEventListener('click', () => zetSnelheid((Math.floor(snelheid / STAP + 1e-6) + 1) * STAP));
+  $('stop').addEventListener('click', stoppen);
+
+  document.addEventListener('keydown', e => {   // voor een los toetsenbord
+    if (stand === 'uit' || e.repeat) return;
+    if (e.key === 'Escape') stoppen();
+    else if (e.key === ' ' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); wissel(); }
+  });
+
+  /* ---------- Draaien en formaatwijziging ---------- */
+  // Alleen het woord wordt opnieuw passend gemaakt; positie en planning blijven ongemoeid.
+  if ('ResizeObserver' in window) new ResizeObserver(maakPassend).observe(podium);
+  window.addEventListener('resize', maakPassend);
+  window.addEventListener('orientationchange', maakPassend);
+
+  /* ---------- Scherm aan houden ---------- */
+  let slot = null, slotVraag = 0;
+  async function schermAan() {
+    if (!('wakeLock' in navigator)) return;
+    const vraag = ++slotVraag;
+    try {
+      const nieuw = await navigator.wakeLock.request('screen');
+      if (vraag !== slotVraag) { nieuw.release().catch(() => {}); return; }
+      slot = nieuw;
+    } catch (e) { /* bijvoorbeeld bij energiebesparing: lezen gaat gewoon door */ }
+  }
+  function schermUit() {
+    slotVraag++;
+    if (slot) { slot.release().catch(() => {}); slot = null; }
+  }
+
+  /* ---------- App verlaten: pauzeren en bewaren ---------- */
+  function verlaat() {
+    pauzeer();
+    if (tekstTimer) bewaarTekst();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) verlaat(); });
+  window.addEventListener('pagehide', verlaat);
+
+  /* ---------- Laatste sessie terugzetten ---------- */
+  veld.value = opslag.lees('tekst') || '';
+  bewaardeTekst = veld.value;
+  woorden = naarWoorden(veld.value);
+  const p = parseInt(opslag.lees('positie'), 10);
+  positie = p > 0 && p < woorden.length ? p : 0;
+  zetSnelheid(parseFloat(opslag.lees('snelheid')) || 4);
+})();
+</script>
+</body>
+</html>

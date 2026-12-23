@@ -76,9 +76,9 @@
     padding: calc(var(--boven) + 14px) calc(var(--rechts) + 18px)
              calc(var(--onder) + 16px) calc(var(--links) + 18px);
   }
-  .kop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  h1 { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; }
-  #plak { border: 1.5px solid var(--lijn); min-width: 92px; font-weight: 600; }
+  .kop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0 auto 0 0; font-size: 26px; font-weight: 600; line-height: 1.2; }
+  #plak, #bestand { border: 1.5px solid var(--lijn); padding: 0 14px; font-weight: 600; }
   #tekst {
     flex: 1 1 auto;
     width: 100%;
@@ -98,8 +98,9 @@
   .rij { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .zacht { color: var(--zacht); }
   .cijfers { font-variant-numeric: tabular-nums; }
-  #verder button { color: var(--accent); padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
-  .tempo label { font-weight: 600; }
+  #verder { flex-wrap: nowrap; font-size: 16px; }
+  #verder button { white-space: nowrap; color: var(--accent); padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
+  .tempo label, details label, details output { font-weight: 600; }
   .getal {
     width: 68px;
     height: 44px;
@@ -132,6 +133,46 @@
   }
   input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--lijn); }
   input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--accent); }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--accent); font-size: 26px; line-height: 1; padding: 0 4px; }
+  details[open] > summary::after { content: "−"; }
+  details .rij { min-height: 36px; }
+  input[type=checkbox] {        /* schakelaar */
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 56px;
+    height: 34px;
+    margin: 5px 0;
+    border-radius: 17px;
+    background: var(--lijn);
+    cursor: pointer;
+  }
+  input[type=checkbox]::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--grond);
+  }
+  input[type=checkbox]:checked { background: var(--accent); }
+  input[type=checkbox]:checked::before { left: 25px; }
   #startknop {
     width: 100%;
     min-height: 60px;
@@ -147,13 +188,13 @@
     #start {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 320px;
-      grid-template-rows: auto auto auto 1fr auto auto;
+      grid-template-rows: repeat(6, auto) 1fr;
       gap: 6px 20px;
       max-width: none;
     }
     #start > * { grid-column: 2; }
-    #start > #tekst { grid-column: 1; grid-row: 1 / span 6; min-height: 0; }
-    #start > .tempo { align-self: end; }
+    #start > #tekst { grid-column: 1; grid-row: 1 / span 7; min-height: 0; }
+    #start > details, #start > .klein { order: 1; }   /* Start blijft in beeld */
   }
 
   /* ---------- Leesscherm ---------- */
@@ -245,7 +286,10 @@
 <main id="start">
   <div class="kop">
     <h1>Snellezen</h1>
+    <button id="bestand" type="button">Bestand</button>
     <button id="plak" type="button">Plak</button>
+    <input id="bestand-kies" type="file" hidden aria-label="Bestand kiezen"
+           accept=".txt,.md,.markdown,.html,.htm,.docx,.epub,.pdf,text/plain,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
   </div>
   <textarea id="tekst" aria-label="Tekst om te lezen" placeholder="Typ of plak hier je tekst. Een ^woord^ tussen dakjes wordt rood."
             spellcheck="false" autocomplete="off"></textarea>
@@ -267,6 +311,26 @@
       <span id="duur"></span>
     </div>
   </div>
+  <details id="instellingen">
+    <summary>Instellingen</summary>
+    <div class="rij">
+      <label for="grootte">Tekstgrootte</label>
+      <output id="grootte-uit" for="grootte" class="cijfers"></output>
+    </div>
+    <input id="grootte" type="range" min="50" max="150" step="10" value="100">
+    <div class="rij">
+      <label for="pauze-aan">Pauze tussen zinnen</label>
+      <input id="pauze-aan" type="checkbox" role="switch" checked>
+    </div>
+    <div id="pauze-blok">
+      <div class="rij">
+        <label for="pauze-duur">Duur van de pauze</label>
+        <output id="pauze-uit" for="pauze-duur" class="cijfers"></output>
+      </div>
+      <input id="pauze-duur" type="range" min="0.1" max="2" step="0.1" value="0.3">
+      <p class="klein">Bij een nieuwe alinea duurt de pauze twee keer zo lang.</p>
+    </div>
+  </details>
   <button id="startknop" type="button">Start</button>
   <p class="klein">Gevoelig voor lichtflitsen? Kies een laag tempo en stop als het onprettig voelt.</p>
 </main>
@@ -390,6 +454,9 @@
   let leeg = false;             // het beeld is even leeg tussen twee zinnen
   let positie = 0;              // index van het woord dat in beeld is of als eerste komt
   let snelheid = 4;             // woorden per seconde
+  let grootte = 100;            // tekstgrootte in procenten
+  let pauzeAan = true;          // even leeg tussen zinnen en alinea's
+  let pauzeDuur = 0.3;          // seconden na een zin; een alinea krijgt het dubbele
   let stand = 'uit';            // uit | intro | leest | pauze | einde
   let raf = 0;
   let volgende = 0;             // tijdstip waarop het volgende woord hoort te komen
@@ -400,12 +467,12 @@
   const getal = (n, d) => n.toLocaleString('nl-NL', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
   const perSeconde = n => n.toLocaleString('nl-NL', { maximumFractionDigits: 2 });
 
-  // Zin: één woordduur, maar altijd tussen 0,2 en 0,4 s. Alinea: twee keer zo lang.
-  const pauzeMs = soort => soort * Math.min(400, Math.max(200, 1000 / snelheid));
+  // Duur van de lege pauze voor het woord op plaats i: 0, één keer (zin) of twee keer (alinea) de instelling.
+  const pauzeMs = i => pauzeAan ? (pauzes.get(i) || 0) * pauzeDuur * 1000 : 0;
 
   function leestijd() {
     let ms = woorden.length * 1000 / snelheid;
-    for (const soort of pauzes.values()) ms += pauzeMs(soort);
+    for (const i of pauzes.keys()) ms += pauzeMs(i);
     return ms / 1000;
   }
 
@@ -427,7 +494,7 @@
     schuif.value = snelheid;
     schuif.setAttribute('aria-valuetext', perSeconde(snelheid) + ' woorden per seconde');
     $('verder').hidden = !(positie > 0);
-    $('verder-tekst').textContent = 'Verder bij woord ' + getal(positie + 1) + ' van ' + getal(n);
+    $('verder-tekst').textContent = 'Bij woord ' + getal(positie + 1) + ' van ' + getal(n);
   }
 
   function meld(tekst) {
@@ -482,12 +549,163 @@
     }
     if (stand !== 'uit') return;
     if (!inhoud || !inhoud.trim()) { meld('Er staat geen tekst op het klembord.'); return; }
+    bestandVraag++;             // een bestand dat nog wordt gelezen, telt niet meer
+    zetTekst(inhoud);
+  });
+
+  function zetTekst(inhoud) {
     if (inhoud.replace(/\r\n?/g, '\n') === veld.value) return;   // zelfde tekst: leespositie houden
     veld.value = inhoud;
     veld.scrollTop = 0;
     tekstGewijzigd();
     bewaarTekst();
+  }
+
+  /* ---------- Bestand naar tekst (alles op het toestel) ---------- */
+  class LeesFout extends Error {}
+
+  // Minimale zip-lezer: Word- en epub-bestanden zijn zip-archieven.
+  function openZip(buf) {
+    const b = new Uint8Array(buf), v = new DataView(buf), namen = new Map();
+    let e = b.length - 22;
+    while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('zip');
+    let p = v.getUint32(e + 16, true);
+    for (let n = v.getUint16(e + 10, true); n > 0; n--) {
+      if (v.getUint32(p, true) !== 0x02014b50) break;
+      const lengte = v.getUint16(p + 28, true);
+      namen.set(new TextDecoder().decode(b.subarray(p + 46, p + 46 + lengte)), {
+        methode: v.getUint16(p + 10, true), grootte: v.getUint32(p + 20, true), plek: v.getUint32(p + 42, true)
+      });
+      p += 46 + lengte + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    }
+    return {
+      heeft: naam => namen.has(naam),
+      async lees(naam) {
+        const f = namen.get(naam);
+        if (!f) throw new Error('ontbreekt: ' + naam);
+        const begin = f.plek + 30 + v.getUint16(f.plek + 26, true) + v.getUint16(f.plek + 28, true);
+        const data = b.subarray(begin, begin + f.grootte);
+        if (f.methode === 0) return decodeer(data);
+        if (f.methode !== 8) throw new Error('compressie');
+        if (!('DecompressionStream' in window)) throw new LeesFout('Voor dit bestand is een nieuwere iOS-versie nodig (16.4 of hoger).');
+        const stroom = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return decodeer(new Uint8Array(await new Response(stroom).arrayBuffer()));
+      }
+    };
+  }
+
+  function decodeer(b) {
+    if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(b);
+    if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(b);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
+    catch (e) { return new TextDecoder('windows-1252').decode(b); }
+  }
+
+  const netjes = s => s.replace(/[ \t\u00A0]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+
+  const BLOK = new Set(('p div h1 h2 h3 h4 h5 h6 li ul ol dl dt dd tr table blockquote section article header footer ' +
+    'main aside figure figcaption pre hr').split(' '));
+  const OVERSLAAN = new Set('script style head title svg math template noscript nav'.split(' '));
+
+  function htmlTekst(bron) {
+    const uit = [];
+    (function loop(knoop) {
+      for (const k of knoop.childNodes) {
+        if (k.nodeType === 3) uit.push(k.data.replace(/\s+/g, ' '));
+        else if (k.nodeType === 1) {
+          const naam = k.localName;
+          if (OVERSLAAN.has(naam)) continue;
+          if (naam === 'br') { uit.push('\n'); continue; }
+          if (BLOK.has(naam)) uit.push('\n\n');
+          loop(k);
+          if (BLOK.has(naam)) uit.push('\n\n');
+          else if (naam === 'td' || naam === 'th') uit.push(' ');
+        }
+      }
+    })(new DOMParser().parseFromString(bron, 'text/html').body);
+    return netjes(uit.join(''));
+  }
+
+  function xml(bron) {
+    const doc = new DOMParser().parseFromString(bron, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error('xml');
+    return doc;
+  }
+
+  function wordTekst(bron) {
+    const uit = [];
+    (function loop(knoop) {
+      for (const k of knoop.children) {
+        switch (k.localName) {
+          case 't': uit.push(k.textContent); break;
+          case 'tab': uit.push(' '); break;
+          case 'br': case 'cr': uit.push('\n'); break;
+          case 'noBreakHyphen': uit.push('-'); break;
+          case 'Fallback': case 'pPr': case 'rPr': break;     // dubbele inhoud en opmaak
+          case 'p': loop(k); uit.push('\n\n'); break;
+          default: loop(k);
+        }
+      }
+    })(xml(bron).documentElement);
+    return netjes(uit.join(''));
+  }
+
+  async function epubTekst(zip) {
+    if (zip.heeft('META-INF/encryption.xml') && /EncryptedKey|adept|fairplay/i.test(await zip.lees('META-INF/encryption.xml')))
+      throw new LeesFout('Dit e-book is beveiligd en kan niet worden gelezen.');
+    const alle = (doc, naam) => [...doc.getElementsByTagNameNS('*', naam)];
+    const opf = alle(xml(await zip.lees('META-INF/container.xml')), 'rootfile')[0].getAttribute('full-path');
+    const doc = xml(await zip.lees(opf));
+    const plek = new Map(alle(doc, 'item').map(i => [i.getAttribute('id'), i.getAttribute('href')]));
+    const delen = [];
+    for (const r of alle(doc, 'itemref')) {
+      const href = plek.get(r.getAttribute('idref'));
+      if (!href || r.getAttribute('linear') === 'no') continue;
+      const pad = decodeURIComponent(new URL(href.split('#')[0], 'http://x/' + opf).pathname.slice(1));
+      if (zip.heeft(pad)) delen.push(htmlTekst(await zip.lees(pad)));
+    }
+    return delen.filter(Boolean).join('\n\n');
+  }
+
+  const mdTekst = s => s.replace(/^\s{0,3}(#{1,6}|>)\s+/gm, '').replace(/\*\*|__|`+/g, '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
+
+  async function bestandTekst(bestand) {
+    const buf = await bestand.arrayBuffer(), b = new Uint8Array(buf);
+    const kop = String.fromCharCode(...b.subarray(0, 5)), naam = bestand.name.toLowerCase();
+    if (kop === '%PDF-') throw new LeesFout('Pdf kan deze app niet lezen. Open de pdf in Bestanden, selecteer en kopieer de tekst, en tik hier op ‘Plak’.');
+    if (b[0] === 0xD0 && b[1] === 0xCF) throw new LeesFout('Dit is een oud Word-bestand. Bewaar het als .docx en probeer het opnieuw.');
+    if (kop === '{\\rtf') throw new LeesFout('Rtf kan deze app niet lezen. Bewaar het als .docx of .txt en probeer het opnieuw.');
+    if (kop.startsWith('PK')) {
+      const zip = openZip(buf);
+      if (zip.heeft('word/document.xml')) return wordTekst(await zip.lees('word/document.xml'));
+      if (zip.heeft('META-INF/container.xml')) return epubTekst(zip);
+      throw new LeesFout('Dit soort bestand kan de app niet lezen. Kies .txt, .docx of .epub.');
+    }
+    const tekst = decodeer(b);
+    if (tekst.includes('\0')) throw new LeesFout('Dit soort bestand kan de app niet lezen. Kies .txt, .docx of .epub.');
+    if (/\.x?html?$/.test(naam)) return htmlTekst(tekst);
+    return /\.(md|markdown)$/.test(naam) ? mdTekst(tekst) : tekst;
+  }
+
+  let bestandVraag = 0;
+  $('bestand').addEventListener('click', () => $('bestand-kies').click());
+  $('bestand-kies').addEventListener('change', async e => {
+    const bestand = e.target.files[0], vraag = ++bestandVraag;
+    if (!bestand) return;
+    meld('Bestand wordt gelezen…');
+    let inhoud = '', fout = '';
+    try { inhoud = await bestandTekst(bestand); }
+    catch (f) { fout = f instanceof LeesFout ? f.message : 'Dit bestand kon niet worden gelezen. Misschien is het beschadigd.'; }
+    e.target.value = '';        // zelfde bestand opnieuw kiezen moet kunnen
+    if (vraag !== bestandVraag || stand !== 'uit') return;
+    if (!fout && !/[\p{L}\p{N}]/u.test(inhoud)) fout = 'In dit bestand staat geen leesbare tekst.';
+    if (fout) { meld(fout); return; }
+    zetTekst(inhoud);
+    if ($('melding').textContent === 'Bestand wordt gelezen…' || $('melding').hidden) meld('Geladen: ' + bestand.name);
   });
+
 
   veld.addEventListener('input', tekstGewijzigd);
   schuif.addEventListener('input', () => zetSnelheid(parseFloat(schuif.value)));
@@ -517,6 +735,30 @@
   koppelVeld(perSecVeld, 1);
   koppelVeld(perMinVeld, 60);
 
+  /* ---------- Instellingen ---------- */
+  const grootteVeld = $('grootte'), pauzeVeld = $('pauze-aan'), duurVeld = $('pauze-duur');
+  function zetInstellingen(g, aan, duur) {
+    grootte = g >= 50 && g <= 150 ? Math.round(g) : 100;
+    pauzeAan = aan;
+    pauzeDuur = duur >= 0.1 && duur <= 2 ? Math.round(duur * 10) / 10 : 0.3;
+    grootteVeld.value = grootte;
+    pauzeVeld.checked = pauzeAan;
+    duurVeld.value = pauzeDuur;
+    $('grootte-uit').textContent = grootte + '%';
+    $('pauze-uit').textContent = getal(pauzeDuur, 1) + ' s';
+    grootteVeld.setAttribute('aria-valuetext', grootte + ' procent');
+    duurVeld.setAttribute('aria-valuetext', getal(pauzeDuur, 1) + ' seconden');
+    $('pauze-blok').hidden = !pauzeAan;
+    opslag.schrijf('grootte', grootte);
+    opslag.schrijf('pauzeAan', pauzeAan ? 1 : 0);
+    opslag.schrijf('pauzeDuur', pauzeDuur);
+    toonStart();
+  }
+  const leesInstellingen = () => zetInstellingen(parseFloat(grootteVeld.value), pauzeVeld.checked, parseFloat(duurVeld.value));
+  grootteVeld.addEventListener('input', leesInstellingen);
+  pauzeVeld.addEventListener('change', leesInstellingen);
+  duurVeld.addEventListener('input', leesInstellingen);
+
   $('opnieuw').addEventListener('click', () => { positie = 0; bewaarPositie(); toonStart(); });
   $('startknop').addEventListener('click', begin);
 
@@ -538,9 +780,14 @@
     if (!b || !h || stand === 'uit') return;
     const breedte = b - 4;      // kleine reserve voor letters die net buiten hun vak steken
     const groter = nadruk.has(positie) ? 1.15 : 1;
-    const maxLetter = stand === 'intro'
-      ? h * 0.7                               // eerste woord: beeldvullend
-      : Math.min(h * 0.42, b * 0.28) * groter;  // daarna een rustig maximum voor korte woorden
+    const schaal = grootte / 100;
+    let maxLetter;
+    if (stand === 'intro') maxLetter = h * 0.7 * Math.min(1, schaal);   // eerste woord: beeldvullend
+    else {
+      maxLetter = Math.min(h * 0.42, b * 0.28) * schaal;                // daarna een rustig maximum
+      if (stand !== 'leest') maxLetter = Math.min(maxLetter, h * 0.42); // in pauze: vrij van de knoppen
+      maxLetter *= groter;
+    }
     woordEl.classList.remove('smal');
     const gewoon = pas(maxLetter, breedte);
     if (gewoon < SMAL_ONDER && gewoon < maxLetter) {
@@ -601,7 +848,7 @@
   // niet oplopen. Na een echte hapering start de planning opnieuw: geen inhaalslag, geen overgeslagen woord.
   function stapVooruit(nu) {
     if (positie >= woorden.length - 1) { einde(); return; }
-    const pauze = leeg ? 0 : pauzes.get(positie + 1);
+    const pauze = leeg ? 0 : pauzeMs(positie + 1);
     if (pauze) {                // eerst even leeg; het volgende woord komt bij de volgende stap
       leeg = true;
       woordEl.classList.add('leeg');
@@ -609,7 +856,7 @@
       positie++;
       toonWoord();
     }
-    const tussen = pauze ? pauzeMs(pauze) : 1000 / snelheid;
+    const tussen = pauze || 1000 / snelheid;
     volgende += tussen;
     if (volgende < nu + tussen / 2) volgende = nu + tussen;
     if (nu - laatstBewaard > 2000) bewaarPositie();
@@ -735,6 +982,7 @@
   const p = parseInt(opslag.lees('positie'), 10);
   positie = p > 0 && p < woorden.length ? p : 0;
   zetSnelheid(parseFloat(opslag.lees('snelheid')) || 4);
+  zetInstellingen(parseFloat(opslag.lees('grootte')), opslag.lees('pauzeAan') !== '0', parseFloat(opslag.lees('pauzeDuur')));
 })();
 </script>
 </body>
